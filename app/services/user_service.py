@@ -11,11 +11,16 @@ class EmailAlreadyExistsError(Exception):
 class UserNotFoundError(Exception):
     pass
 
+class PasswordWeakError(Exception):
+    pass
 
 def register_user(name, email, password):
+    email = email.strip().lower()
     existing_user = user_repository.find_by_email(email)
     if existing_user is not None:
         raise EmailAlreadyExistsError("Email is already registered")
+    if len(password) < 8:
+        raise PasswordWeakError("Password is less than 8 characters")
 
     password_hash = generate_password_hash(password)
     new_user = User(
