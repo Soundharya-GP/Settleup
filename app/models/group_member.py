@@ -7,7 +7,9 @@ class GroupMember(db.Model):
     __tablename__ = "group_members"
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    group_id = db.Column(db.Integer, db.ForeignKey("groups.id"), nullable=False)
+    group_id = db.Column(
+        db.Integer, db.ForeignKey("expense_groups.id"), nullable=False
+    )
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     joined_at = db.Column(
         db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
