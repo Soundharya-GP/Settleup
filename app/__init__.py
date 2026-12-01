@@ -3,6 +3,7 @@ from flask import Flask
 from app.config import Config
 from app.extensions import db
 from app.routes.health import health_bp
+from app.routes.user_routes import user_bp
 
 
 def create_app():
@@ -18,5 +19,6 @@ def create_app():
         db.create_all()
 
     app.register_blueprint(health_bp)
+    app.register_blueprint(user_bp)
 
     return app
