@@ -11,6 +11,12 @@ def create_app():
 
     db.init_app(app)
 
+    # Import models so SQLAlchemy registers them before create_all() runs
+    from app.models.user import User  # noqa: F401
+
+    with app.app_context():
+        db.create_all()
+
     app.register_blueprint(health_bp)
 
     return app
