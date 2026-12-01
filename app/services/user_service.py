@@ -8,6 +8,10 @@ class EmailAlreadyExistsError(Exception):
     pass
 
 
+class UserNotFoundError(Exception):
+    pass
+
+
 def register_user(name, email, password):
     existing_user = user_repository.find_by_email(email)
     if existing_user is not None:
@@ -20,3 +24,14 @@ def register_user(name, email, password):
         password_hash=password_hash,
     )
     return user_repository.save(new_user)
+
+
+def get_user(user_id):
+    user = user_repository.find_by_id(user_id)
+    if user is None:
+        raise UserNotFoundError("User not found")
+    return user
+
+
+def get_all_users():
+    return user_repository.find_all()

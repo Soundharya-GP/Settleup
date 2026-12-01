@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from app.services import user_service
-from app.services.user_service import EmailAlreadyExistsError
+from app.services.user_service import EmailAlreadyExistsError, UserNotFoundError
 
 user_bp = Blueprint("users", __name__, url_prefix="/api/users")
 
@@ -31,14 +31,20 @@ def register():
     except EmailAlreadyExistsError as err:
         return jsonify({"error": str(err)}), 409
 
-    return (
-        jsonify(
-            {
-                "id": user.id,
-                "name": user.name,
-                "email": user.email,
-                "created_at": user.created_at.isoformat(),
-            }
-        ),
-        201,
-    )
+    return jsonify(user.to_dict()), 201
+
+
+@user_bp.route("", methods=["GET"])
+def list_users():
+    users = user_service.get_all_users()
+    return jsonify([user.to_dict() for user in users]), 200
+
+
+@user_bp.route("/<int:user_id>", methods=["GET"])
+def get_user(user_id):
+    try:
+        user = user_service.get_user(user_id)
+    except UserNotFoundError as err:
+        return jsonify({"error": str(err)}), 404
+
+    return jsonify(user.to_dict()), 200

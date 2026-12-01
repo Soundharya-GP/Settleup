@@ -6,6 +6,14 @@ def find_by_email(email):
     return User.query.filter_by(email=email).first()
 
 
+def find_by_id(user_id):
+    return db.session.get(User, user_id)
+
+
+def find_all():
+    return User.query.all()
+
+
 def save(user):
     try:
         db.session.add(user)
