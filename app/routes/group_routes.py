@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from app.services import balance_service, group_service
+from app.services import activity_service, balance_service, group_service
 from app.services.group_service import (
     AlreadyMemberError,
     GroupNotFoundError,
@@ -83,3 +83,38 @@ def get_group_balances(group_id):
         return jsonify({"error": str(err)}), 404
 
     return jsonify(result), 200
+
+
+@group_bp.route("/<int:group_id>/activity", methods=["GET"])
+def get_group_activity(group_id):
+    raw_limit = request.args.get("limit")
+    if raw_limit is None:
+        limit = 20
+    else:
+        try:
+            limit = int(raw_limit)
+        except ValueError:
+            return (
+                jsonify({"error": "limit must be an integer between 1 and 100"}),
+                400,
+            )
+        if limit < 1 or limit > 100:
+            return (
+                jsonify({"error": "limit must be an integer between 1 and 100"}),
+                400,
+            )
+
+    try:
+        activities = activity_service.get_group_activity(group_id, limit=limit)
+    except GroupNotFoundError as err:
+        return jsonify({"error": str(err)}), 404
+
+    return (
+        jsonify(
+            {
+                "group_id": group_id,
+                "activities": [activity.to_dict() for activity in activities],
+            }
+        ),
+        200,
+    )

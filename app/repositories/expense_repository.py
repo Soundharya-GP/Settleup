@@ -1,11 +1,12 @@
 from sqlalchemy import func
 
 from app.extensions import db
+from app.models.activity import Activity
 from app.models.expense import Expense
 from app.models.expense_split import ExpenseSplit
 
 
-def add_expense_with_splits(expense, splits):
+def add_expense_with_splits(expense, splits, activity):
     try:
         db.session.add(expense)
         db.session.flush()  # Gets expense.id within the same transaction
@@ -14,6 +15,7 @@ def add_expense_with_splits(expense, splits):
             split.expense_id = expense.id
             db.session.add(split)
 
+        db.session.add(activity)
         db.session.commit()
         return expense
     except Exception:

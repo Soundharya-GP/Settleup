@@ -1,9 +1,11 @@
+from app.models.activity import Activity
 from app.models.expense import Expense
 from app.models.expense_split import ExpenseSplit
 from app.repositories import expense_repository
 from app.services import group_service, split_calculator
 from app.services.group_service import GroupNotFoundError
 from app.services.split_calculator import InvalidSplitError
+from app.utils.money import paise_to_rupees
 
 
 class PayerNotMemberError(Exception):
@@ -54,7 +56,11 @@ def add_expense(
     group = group_service.get_group(group_id)
 
     member_user_ids = {member.user_id for member in group.members}
-    if paid_by not in member_user_ids:
+    payer_member = next(
+        (member for member in group.members if member.user_id == paid_by),
+        None,
+    )
+    if payer_member is None:
         raise PayerNotMemberError("Payer must be a member of the group")
 
     if split_type == "equal":
@@ -88,7 +94,15 @@ def add_expense(
         split_type=split_type,
     )
 
-    return expense_repository.add_expense_with_splits(expense, split_objects)
+    activity = Activity(
+        group_id=group_id,
+        user_id=paid_by,
+        message=f"{payer_member.user.name} added {description} ₹{paise_to_rupees(amount_paise)}",
+    )
+
+    return expense_repository.add_expense_with_splits(
+        expense, split_objects, activity
+    )
 
 
 def get_group_expenses(group_id):

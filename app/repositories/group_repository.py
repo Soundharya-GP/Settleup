@@ -1,9 +1,10 @@
 from app.extensions import db
+from app.models.activity import Activity
 from app.models.group import Group
 from app.models.group_member import GroupMember
 
 
-def create_group_with_creator(name, created_by):
+def create_group_with_creator(name, created_by, activity_message):
     try:
         group = Group(name=name, created_by=created_by)
         db.session.add(group)
@@ -11,6 +12,14 @@ def create_group_with_creator(name, created_by):
 
         member = GroupMember(group_id=group.id, user_id=created_by)
         db.session.add(member)
+
+        activity = Activity(
+            group_id=group.id,
+            user_id=created_by,
+            message=activity_message,
+        )
+        db.session.add(activity)
+
         db.session.commit()
         return group
     except Exception:
@@ -28,9 +37,10 @@ def find_member(group_id, user_id):
     ).first()
 
 
-def add_member(member):
+def add_member(member, activity):
     try:
         db.session.add(member)
+        db.session.add(activity)
         db.session.commit()
         return member
     except Exception:
