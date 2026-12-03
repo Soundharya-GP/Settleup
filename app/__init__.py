@@ -14,6 +14,8 @@ def create_app():
     db.init_app(app)
 
     # Import models so SQLAlchemy registers them before create_all() runs
+    from app.models.expense import Expense  # noqa: F401
+    from app.models.expense_split import ExpenseSplit  # noqa: F401
     from app.models.group import Group  # noqa: F401
     from app.models.group_member import GroupMember  # noqa: F401
     from app.models.user import User  # noqa: F401
