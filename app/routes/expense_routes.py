@@ -3,9 +3,10 @@ from flask import Blueprint, jsonify, request
 from app.services import expense_service
 from app.services.expense_service import (
     GroupNotFoundError,
+    InvalidAmountError,
+    InvalidSplitError,
     InvalidSplitTypeError,
     PayerNotMemberError,
-    InvalidAmountError,
 )
 
 expense_bp = Blueprint("expenses", __name__, url_prefix="/api/groups")
@@ -20,6 +21,7 @@ def add_expense(group_id):
     amount_paise = data.get("amount_paise")
     category = data.get("category") or "other"
     split_type = data.get("split_type") or "equal"
+    splits = data.get("splits")
 
     if (
         isinstance(paid_by, bool)
@@ -46,10 +48,15 @@ def add_expense(group_id):
             amount_paise=amount_paise,
             category=category,
             split_type=split_type,
+            splits=splits,
         )
     except GroupNotFoundError as err:
         return jsonify({"error": str(err)}), 404
-    except (PayerNotMemberError, InvalidSplitTypeError) as err:
+    except (
+        PayerNotMemberError,
+        InvalidSplitTypeError,
+        InvalidSplitError,
+    ) as err:
         return jsonify({"error": str(err)}), 400
     except InvalidAmountError as err:
         return jsonify({"error": str(err)}), 400
