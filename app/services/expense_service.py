@@ -108,3 +108,35 @@ def add_expense(
 def get_group_expenses(group_id):
     group_service.get_group(group_id)
     return expense_repository.find_by_group(group_id)
+
+
+def get_group_summary(group_id):
+    group_service.get_group(group_id)
+    rows = expense_repository.get_category_summary_by_group(group_id)
+
+    grand_total = sum(row["total_paise"] for row in rows)
+    if not rows or grand_total == 0:
+        return {
+            "group_id": group_id,
+            "total_paise": 0,
+            "total_rupees": paise_to_rupees(0),
+            "categories": [],
+        }
+
+    categories = [
+        {
+            "category": row["category"],
+            "total_paise": row["total_paise"],
+            "total_rupees": paise_to_rupees(row["total_paise"]),
+            "expense_count": row["expense_count"],
+            "percent": (row["total_paise"] * 100) // grand_total,
+        }
+        for row in rows
+    ]
+
+    return {
+        "group_id": group_id,
+        "total_paise": grand_total,
+        "total_rupees": paise_to_rupees(grand_total),
+        "categories": categories,
+    }

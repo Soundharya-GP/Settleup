@@ -1,6 +1,11 @@
 from flask import Blueprint, jsonify, request
 
-from app.services import activity_service, balance_service, group_service
+from app.services import (
+    activity_service,
+    balance_service,
+    expense_service,
+    group_service,
+)
 from app.services.group_service import (
     AlreadyMemberError,
     GroupNotFoundError,
@@ -118,3 +123,13 @@ def get_group_activity(group_id):
         ),
         200,
     )
+
+
+@group_bp.route("/<int:group_id>/summary", methods=["GET"])
+def get_group_summary(group_id):
+    try:
+        summary = expense_service.get_group_summary(group_id)
+    except GroupNotFoundError as err:
+        return jsonify({"error": str(err)}), 404
+
+    return jsonify(summary), 200

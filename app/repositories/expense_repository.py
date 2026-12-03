@@ -56,3 +56,27 @@ def get_total_owed_by_group(group_id):
         .all()
     )
     return {row.user_id: int(row.total_owed) for row in rows}
+
+
+def get_category_summary_by_group(group_id):
+    category_expr = func.coalesce(
+        func.nullif(Expense.category, ""), "other"
+    ).label("category")
+    total_expr = func.sum(Expense.amount_paise).label("total_paise")
+    count_expr = func.count().label("expense_count")
+
+    rows = (
+        db.session.query(category_expr, total_expr, count_expr)
+        .filter(Expense.group_id == group_id)
+        .group_by(category_expr)
+        .order_by(total_expr.desc())
+        .all()
+    )
+    return [
+        {
+            "category": row.category,
+            "total_paise": int(row.total_paise),
+            "expense_count": int(row.expense_count),
+        }
+        for row in rows
+    ]
