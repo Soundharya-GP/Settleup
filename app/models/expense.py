@@ -20,3 +20,16 @@ class Expense(db.Model):
     )
 
     splits = db.relationship("ExpenseSplit", back_populates="expense")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "group_id": self.group_id,
+            "paid_by": self.paid_by,
+            "description": self.description,
+            "amount_paise": self.amount_paise,
+            "category": self.category,
+            "split_type": self.split_type,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "splits": [split.to_dict() for split in self.splits],
+        }

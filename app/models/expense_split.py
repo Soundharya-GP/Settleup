@@ -17,3 +17,10 @@ class ExpenseSplit(db.Model):
 
     expense = db.relationship("Expense", back_populates="splits")
     user = db.relationship("User")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "share_paise": self.share_paise,
+        }
